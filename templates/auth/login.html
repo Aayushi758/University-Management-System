@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="card auth-card">
+        <div class="card-header">
+            <h1>Portal Login</h1>
+            <p class="muted">Sign in with your Student Roll No. or Administrator username.</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('auth.login') }}" class="form-grid">
+            <div class="form-group">
+                <label for="login_identifier">Login ID (Roll No. / Username)</label>
+                <input
+                    type="text"
+                    id="login_identifier"
+                    name="login_identifier"
+                    value="{{ login_identifier or '' }}"
+                    placeholder="e.g., 23RTU001 or admin"
+                    required
+                    autofocus
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="Enter your password"
+                    required
+                >
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Login</button>
+        </form>
+
+        <div class="auth-footer">
+            <p>New student? <a href="{{ url_for('auth.signup') }}">Create a Student Account</a></p>
+        </div>
+
+        <div class="demo-box">
+            <strong>Seeded Demo Credentials:</strong>
+            <ul>
+                <li><strong>Admin:</strong> <code>admin</code> / <code>Admin@123</code></li>
+                <li><strong>Student:</strong> <code>23RTU001</code> / <code>Student@123</code></li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

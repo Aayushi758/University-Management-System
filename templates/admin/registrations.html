@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Manage Registrations{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Student Course Registrations</h1>
+        <p class="muted">Filter registrations and approve, reject, or update their status.</p>
+    </div>
+    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+</div>
+
+<div class="card">
+    <form method="GET" action="{{ url_for('admin.registrations') }}" class="filter-bar">
+        <div class="form-group">
+            <label for="search">Search</label>
+            <input type="text" id="search" name="search" value="{{ filters.search }}" placeholder="Student name, Roll No, course...">
+        </div>
+        <div class="form-group">
+            <label for="status">Status</label>
+            <select id="status" name="status">
+                <option value="">All Statuses</option>
+                {% for st in valid_statuses %}
+                    <option value="{{ st }}" {% if filters.status == st %}selected{% endif %}>{{ st }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="course_id">Course</label>
+            <select id="course_id" name="course_id">
+                <option value="">All Courses</option>
+                {% for course in courses %}
+                    <option value="{{ course['course_id'] }}" {% if filters.course_id == (course['course_id']|string) %}selected{% endif %}>
+                        {{ course['title'] }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="action-row">
+            <button type="submit" class="btn btn-primary">Filter</button>
+            <a href="{{ url_for('admin.registrations') }}" class="btn btn-secondary">Reset</a>
+        </div>
+    </form>
+
+    {% if registrations %}
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Reg ID</th>
+                        <th>Student</th>
+                        <th>Course</th>
+                        <th>Seats Left</th>
+                        <th>Submitted</th>
+                        <th>Status</th>
+                        <th>Update Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for reg in registrations %}
+                        <tr>
+                            <td>#{{ reg['registration_id'] }}</td>
+                            <td>
+                                <strong>{{ reg['student_name'] }}</strong><br>
+                                <span class="muted">{{ reg['login_identifier'] }} &bull; {{ reg['student_email'] }}</span>
+                            </td>
+                            <td>
+                                {{ reg['course_title'] }}<br>
+                                <span class="muted">{{ reg['department'] }} &bull; Sem {{ reg['semester'] }}</span>
+                            </td>
+                            <td>{{ reg['available_seats'] }}</td>
+                            <td>{{ reg['submission_date'] }}</td>
+                            <td>
+                                <span class="badge badge-{{ reg['status']|lower }}">{{ reg['status'] }}</span>
+                            </td>
+                            <td>
+                                <form method="POST" action="{{ url_for('admin.update_status', registration_id=reg['registration_id']) }}" class="action-row">
+                                    <select name="status" aria-label="Status">
+                                        {% for st in valid_statuses %}
+                                            <option value="{{ st }}" {% if reg['status'] == st %}selected{% endif %}>{{ st }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <button type="submit" class="btn btn-primary btn-sm">Update</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="muted">No registrations match your filter criteria.</p>
+    {% endif %}
+</div>
+{% endblock %}

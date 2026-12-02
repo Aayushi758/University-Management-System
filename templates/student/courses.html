@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Browse Courses{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Available Courses &amp; Programmes</h1>
+        <p class="muted">Check seat availability and eligibility before submitting registration.</p>
+    </div>
+    <a href="{{ url_for('student.registrations') }}" class="btn btn-secondary">View My Registrations</a>
+</div>
+
+<div class="card">
+    <form method="GET" action="{{ url_for('student.courses') }}" class="filter-bar">
+        <div class="form-group">
+            <label for="search">Search Keyword</label>
+            <input type="text" id="search" name="search" value="{{ filters.search }}" placeholder="Title, department, eligibility...">
+        </div>
+        <div class="form-group">
+            <label for="department">Department</label>
+            <select id="department" name="department">
+                <option value="">All Departments</option>
+                {% for dept in departments %}
+                    <option value="{{ dept }}" {% if filters.department == dept %}selected{% endif %}>{{ dept }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="semester">Semester</label>
+            <select id="semester" name="semester">
+                <option value="">All Semesters</option>
+                {% for sem in range(1, 9) %}
+                    <option value="{{ sem }}" {% if filters.semester == (sem|string) %}selected{% endif %}>Semester {{ sem }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="action-row">
+            <button type="submit" class="btn btn-primary">Filter</button>
+            <a href="{{ url_for('student.courses') }}" class="btn btn-secondary">Reset</a>
+        </div>
+    </form>
+
+    {% if courses %}
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Course Title</th>
+                        <th>Department</th>
+                        <th>Semester</th>
+                        <th>Available Seats</th>
+                        <th>Eligibility</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for course in courses %}
+                        {% set reg_status = registered_map.get(course['course_id']) %}
+                        <tr>
+                            <td><strong>{{ course['title'] }}</strong></td>
+                            <td>{{ course['department'] }}</td>
+                            <td>Sem {{ course['semester'] }}</td>
+                            <td>
+                                {% if course['available_seats'] > 0 %}
+                                    <span class="badge badge-open">{{ course['available_seats'] }} Seats Open</span>
+                                {% else %}
+                                    <span class="badge badge-full">0 Seats (Full)</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ course['eligibility'] }}</td>
+                            <td>
+                                {% if reg_status %}
+                                    <span class="badge badge-{{ reg_status|lower }}">Registered ({{ reg_status }})</span>
+                                {% elif course['available_seats'] <= 0 %}
+                                    <button type="button" class="btn btn-secondary btn-sm" disabled>Seats Full</button>
+                                {% else %}
+                                    <a href="{{ url_for('student.register_course', course_id=course['course_id']) }}" class="btn btn-primary btn-sm">
+                                        Register
+                                    </a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="muted">No courses match your search criteria.</p>
+    {% endif %}
+</div>
+{% endblock %}

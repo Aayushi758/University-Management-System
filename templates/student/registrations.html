@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}My Registration Status{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>My Registration Status</h1>
+        <p class="muted">Track Pending, Approved, and Rejected course registration requests.</p>
+    </div>
+    <a href="{{ url_for('student.courses') }}" class="btn btn-primary">Browse More Courses</a>
+</div>
+
+<div class="card">
+    {% if registrations %}
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Reg ID</th>
+                        <th>Course Title</th>
+                        <th>Department</th>
+                        <th>Semester</th>
+                        <th>Submission Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for reg in registrations %}
+                        <tr>
+                            <td>#{{ reg['registration_id'] }}</td>
+                            <td><strong>{{ reg['course_title'] }}</strong></td>
+                            <td>{{ reg['department'] }}</td>
+                            <td>Sem {{ reg['semester'] }}</td>
+                            <td>{{ reg['submission_date'] }}</td>
+                            <td>
+                                <span class="badge badge-{{ reg['status']|lower }}">{{ reg['status'] }}</span>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="muted">No registrations found. Go to <a href="{{ url_for('student.courses') }}">Browse Courses</a> to apply.</p>
+    {% endif %}
+</div>
+{% endblock %}

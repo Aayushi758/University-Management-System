@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Administrator Dashboard</h1>
+        <p class="muted">Manage university courses, review student profiles, and approve registrations.</p>
+    </div>
+    <div class="action-row">
+        <a href="{{ url_for('admin.add_course') }}" class="btn btn-primary">+ Add Course</a>
+        <a href="{{ url_for('admin.registrations') }}" class="btn btn-secondary">All Registrations</a>
+    </div>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-label">Registered Students</div>
+        <div class="stat-value">{{ counts.total_students }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Courses Offered</div>
+        <div class="stat-value">{{ counts.total_courses }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Pending Requests</div>
+        <div class="stat-value">{{ counts.pending_count }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Approved Registrations</div>
+        <div class="stat-value">{{ counts.approved_count }}</div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="page-header">
+        <h2>Pending Registrations Queue</h2>
+        <a href="{{ url_for('admin.registrations', status='Pending') }}" class="btn btn-secondary btn-sm">View All Pending</a>
+    </div>
+
+    {% if pending_registrations %}
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Reg ID</th>
+                        <th>Student</th>
+                        <th>Course</th>
+                        <th>Seats Left</th>
+                        <th>Submitted</th>
+                        <th>Quick Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for reg in pending_registrations %}
+                        <tr>
+                            <td>#{{ reg['registration_id'] }}</td>
+                            <td>
+                                <strong>{{ reg['student_name'] }}</strong><br>
+                                <span class="muted">{{ reg['login_identifier'] }}</span>
+                            </td>
+                            <td>{{ reg['course_title'] }}</td>
+                            <td>{{ reg['available_seats'] }}</td>
+                            <td>{{ reg['submission_date'] }}</td>
+                            <td>
+                                <div class="action-row">
+                                    <form method="POST" action="{{ url_for('admin.update_status', registration_id=reg['registration_id']) }}">
+                                        <input type="hidden" name="status" value="Approved">
+                                        <input type="hidden" name="next" value="{{ url_for('admin.dashboard') }}">
+                                        <button type="submit" class="btn btn-success btn-sm">Approve</button>
+                                    </form>
+                                    <form method="POST" action="{{ url_for('admin.update_status', registration_id=reg['registration_id']) }}">
+                                        <input type="hidden" name="status" value="Rejected">
+                                        <input type="hidden" name="next" value="{{ url_for('admin.dashboard') }}">
+                                        <button type="submit" class="btn btn-danger btn-sm">Reject</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="muted">No pending registrations right now.</p>
+    {% endif %}
+</div>
+{% endblock %}

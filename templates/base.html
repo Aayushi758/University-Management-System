@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}University Registration System{% endblock %} | RTU Kota</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header class="navbar">
+        <div class="container nav-inner">
+            <a class="brand" href="{{ url_for('auth.index') }}">
+                <span class="brand-badge">RTU</span>
+                <span>University Registration System</span>
+            </a>
+
+            <nav class="nav-links">
+                {% if session.get('user_id') %}
+                    {% if session.get('role') == 'student' %}
+                        <a href="{{ url_for('student.dashboard') }}">Dashboard</a>
+                        <a href="{{ url_for('student.courses') }}">Browse Courses</a>
+                        <a href="{{ url_for('student.register_course') }}">Register</a>
+                        <a href="{{ url_for('student.registrations') }}">My Status</a>
+                        <a href="{{ url_for('student.profile') }}">Profile</a>
+                    {% elif session.get('role') == 'admin' %}
+                        <a href="{{ url_for('admin.dashboard') }}">Dashboard</a>
+                        <a href="{{ url_for('admin.courses') }}">Courses</a>
+                        <a href="{{ url_for('admin.students') }}">Students</a>
+                        <a href="{{ url_for('admin.registrations') }}">Registrations</a>
+                    {% endif %}
+                    <span class="nav-user">
+                        {{ session.get('login_identifier') }}
+                        <span class="role-pill">{{ session.get('role')|capitalize }}</span>
+                    </span>
+                    <a class="btn btn-outline btn-sm" href="{{ url_for('auth.logout') }}">Logout</a>
+                {% else %}
+                    <a href="{{ url_for('auth.login') }}">Login</a>
+                    <a class="btn btn-primary btn-sm" href="{{ url_for('auth.signup') }}">Student Signup</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    <main class="container main-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-stack">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}" role="alert">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>University Registration System &bull; B.Tech CSE-AI (RTU Kota) Software Engineering Project</p>
+        </div>
+    </footer>
+</body>
+</html>

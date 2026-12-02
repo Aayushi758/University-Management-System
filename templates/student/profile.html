@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}My Profile{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Student Profile</h1>
+        <p class="muted">View or update your personal details for Login ID: <strong>{{ session.get('login_identifier') }}</strong></p>
+    </div>
+    <a href="{{ url_for('student.dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+</div>
+
+<div class="card">
+    <form method="POST" action="{{ url_for('student.profile') }}" class="form-grid two-col">
+        <div class="form-group">
+            <label for="name">Full Name *</label>
+            <input
+                type="text"
+                id="name"
+                name="name"
+                value="{{ form.get('name', '') if form else '' }}"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="email">Email Address *</label>
+            <input
+                type="email"
+                id="email"
+                name="email"
+                value="{{ form.get('email', '') if form else '' }}"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="phone">Phone Number (10 digits) *</label>
+            <input
+                type="tel"
+                id="phone"
+                name="phone"
+                pattern="[6-9][0-9]{9}"
+                value="{{ form.get('phone', '') if form else '' }}"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="date_of_birth">Date of Birth *</label>
+            <input
+                type="date"
+                id="date_of_birth"
+                name="date_of_birth"
+                value="{{ form.get('date_of_birth', '') if form else '' }}"
+                required
+            >
+        </div>
+
+        <div class="form-group full-span">
+            <label for="programme_id">Primary Programme / Course</label>
+            <select id="programme_id" name="programme_id">
+                <option value="">-- Not selected --</option>
+                {% set current_prog = (form.get('programme_id')|string) if form and form.get('programme_id') else '' %}
+                {% for course in courses %}
+                    <option value="{{ course['course_id'] }}"
+                        {% if current_prog == (course['course_id']|string) %}selected{% endif %}>
+                        {{ course['title'] }} ({{ course['department'] }}, Sem {{ course['semester'] }})
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="full-span">
+            <button type="submit" class="btn btn-primary">
+                {{ 'Save Profile Changes' if student else 'Create Profile' }}
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

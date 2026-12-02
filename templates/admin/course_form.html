@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit Course' if mode == 'edit' else 'Add Course' }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>{{ 'Edit Course' if mode == 'edit' else 'Add New Course' }}</h1>
+        <p class="muted">Provide accurate department, semester, seat count, and eligibility details.</p>
+    </div>
+    <a href="{{ url_for('admin.courses') }}" class="btn btn-secondary">Back to Courses</a>
+</div>
+
+<div class="card">
+    <form method="POST"
+          action="{{ url_for('admin.edit_course', course_id=course['course_id']) if mode == 'edit' else url_for('admin.add_course') }}"
+          class="form-grid two-col">
+        <div class="form-group full-span">
+            <label for="title">Course / Programme Title *</label>
+            <input type="text" id="title" name="title" value="{{ form.get('title', '') }}" placeholder="e.g., B.Tech CSE (AI) - Computer Vision" required>
+        </div>
+
+        <div class="form-group">
+            <label for="department">Department *</label>
+            <input type="text" id="department" name="department" value="{{ form.get('department', '') }}" placeholder="e.g., CSE-AI" required>
+        </div>
+
+        <div class="form-group">
+            <label for="semester">Semester (1-8) *</label>
+            <input type="number" id="semester" name="semester" min="1" max="8" value="{{ form.get('semester', '') }}" required>
+        </div>
+
+        <div class="form-group">
+            <label for="available_seats">Available Seats *</label>
+            <input type="number" id="available_seats" name="available_seats" min="0" value="{{ form.get('available_seats', '') }}" required>
+        </div>
+
+        <div class="form-group">
+            <label for="eligibility">Eligibility Criteria *</label>
+            <input type="text" id="eligibility" name="eligibility" value="{{ form.get('eligibility', '') }}" placeholder="e.g., Min 60% in Sem 1-4" required>
+        </div>
+
+        <div class="full-span action-row">
+            <button type="submit" class="btn btn-primary">
+                {{ 'Update Course' if mode == 'edit' else 'Create Course' }}
+            </button>
+            <a href="{{ url_for('admin.courses') }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
